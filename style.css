@@ -119,7 +119,29 @@ details[open] summary { margin-bottom: 18px; }
 .feedback { margin-right: auto; font-weight: 700; font-size: 15px; }
 .feedback.ok { color: var(--green); }
 .feedback.bad { color: var(--red); }
-.feedback .rel { display: block; color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 4px; }
+.feedback .rel { display: block; color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 4px; line-height: 1.45; }
+
+/* Адаптация кнопок для текстовых вариантов (одиночный и мультивыбор) */
+.task-head + .question + .definition + .choose + .options {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.task-head + .question + .definition + .choose + .options .opt {
+  height: auto;
+  min-height: 62px;
+  padding: 14px 20px;
+  font-size: 16px;
+  text-transform: none;
+  text-align: left;
+  line-height: 1.35;
+  gap: 12px;
+}
+.task-head + .question + .definition + .choose + .options .opt .kbd {
+  margin-left: auto;
+  margin-right: 0;
+}
+.opt.ok { background: var(--green-soft); color: var(--green); }
+.opt.bad { background: var(--red-soft); color: var(--red); }
 
 /* Впиши термин */
 .definition { font-size: 22px; font-weight: 600; line-height: 1.45; margin: 0 0 28px; }
@@ -133,7 +155,7 @@ details[open] summary { margin-bottom: 18px; }
 .group-title:first-of-type { margin-top: 0; }
 dl.terms { margin: 0; display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 10px 24px; font-size: 14px; }
 dl.terms dt { font-weight: 800; }
-dl.terms dd { margin: 0; color: #4d525e; font-weight: 500; }
+dl.terms dd { margin: 0; color: #4d525e; font-weight: 500; line-height: 1.45; }
 
 .side { padding: 36px 40px 40px; }
 .mascot { display: block; width: 230px; height: 190px; margin: 0 auto 24px; }
@@ -200,6 +222,8 @@ dl.terms dd { margin: 0; color: #4d525e; font-weight: 500; }
   .options { grid-template-columns: 1fr 1fr; gap: 12px; }
   .opt { height: 64px; font-size: 22px; }
   .opt .kbd { display: none; }
+  .task-head + .question + .definition + .choose + .options { grid-template-columns: 1fr; }
+  .task-head + .question + .definition + .choose + .options .opt { height: auto; min-height: 54px; font-size: 16px; }
   .answer-row { flex-direction: column; align-items: stretch; gap: 12px; }
   .answer-row .btn { width: 100%; height: 54px; font-size: 15px; }
   .feedback { margin: 0; text-align: center; }
