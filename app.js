@@ -187,7 +187,7 @@ function renderPlay(q) {
   if (!st.queue.length && !st.retry.length) return finish();
 
   document.title = `${q.title} — Memorizer`;
-  let item, taskNo = 1, checked = null, paused = false, autoNext = null;
+  let item, taskNo = 1, checked = null, paused = false;
 
   $app.innerHTML = `
     <div class="topbar"><h1>Квиз «${esc(q.title)}»</h1><button class="link" data-exit>Завершить</button></div>
@@ -239,7 +239,6 @@ function renderPlay(q) {
     updateSide();
   }
   function next() {
-    clearTimeout(autoNext); autoNext = null;
     if (!checked) return;
     if (!st.queue.length) {
       if (!st.retry.length) return finish();
@@ -317,7 +316,6 @@ function renderPlay(q) {
       if (!gi.every(i => fills[i])) return;
       submit(gi.every(i => fills[i] === segs[i].gap));
       draw();
-      if (checked === 'ok') autoNext = setTimeout(next, 650);
     }
     function key(e) {
       if (e.key === 'Enter') { e.preventDefault(); checked ? next() : check(); return; }
@@ -362,7 +360,7 @@ function renderPlay(q) {
       if (!checked) inp.setSelectionRange(value.length, value.length);
       const a = document.getElementById('answer'); if (a) a.onclick = () => check(false);
       const d = document.getElementById('dunno'); if (d) d.onclick = () => check(true);
-      const n = document.getElementById('next'); if (n) n.onclick = next;
+      const n = document.getElementById('next'); if (n) { n.onclick = next; n.focus({ preventScroll: true }); }
     }
     function check(giveUp) {
       if (checked || paused) return;
@@ -370,7 +368,6 @@ function renderPlay(q) {
       verdict = giveUp ? null : matchTerm(value, item.answers);
       submit(!!verdict);
       draw();
-      if (verdict === 'exact') autoNext = setTimeout(next, 900);
     }
     function key(e) {
       if (e.key === 'Enter') { e.preventDefault(); checked ? next() : check(false); }
@@ -442,7 +439,6 @@ function renderPlay(q) {
       const ok = chosen.length === correctList.length && correctList.every(c => chosen.includes(c));
       submit(ok);
       draw();
-      if (checked === 'ok') autoNext = setTimeout(next, 750);
     }
     function key(e) {
       if (e.key === 'Enter') { e.preventDefault(); checked ? next() : check(); return; }
@@ -493,7 +489,7 @@ function renderPlay(q) {
   };
   document.addEventListener('keydown', onKey);
 
-  cleanup = () => { clearInterval(tick); clearTimeout(autoNext); document.removeEventListener('keydown', onKey); document.querySelector('.paused-veil')?.remove(); store.save(); };
+  cleanup = () => { clearInterval(tick); document.removeEventListener('keydown', onKey); document.querySelector('.paused-veil')?.remove(); store.save(); };
 
   loadItem();
 }
