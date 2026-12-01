@@ -67,6 +67,7 @@ function matchTerm(input, answers) {
 const TYPE_INFO = {
   letter: { tag: 'Вставь букву', unit: ['слово', 'слова', 'слов'] },
   input:  { tag: 'Впиши термин', unit: ['термин', 'термина', 'терминов'] },
+  choice: { tag: 'Выбор ответа', unit: ['вопрос', 'вопроса', 'вопросов'] },
 };
 
 /* ================= Роутинг ================= */
@@ -86,24 +87,26 @@ const go = hash => { if (location.hash === hash) route(); else location.hash = h
 /* ================= Главная ================= */
 function quizCard(q) {
   const s = store.quiz(q.id), info = TYPE_INFO[q.type];
+  const unit = q.unit || info.unit;
   const best = s.attempts.length ? Math.max(...s.attempts.map(a => a.score)) : null;
   const cur = s.current;
   const pct = cur ? Math.round(cur.done.length / q.items.length * 100) : best != null ? Math.round(best / q.items.length * 100) : 0;
   const status = cur ? `В процессе · ${pct}%` : best != null ? `Лучший: ${best} из ${q.items.length}` : 'Ещё не проходили';
   return `
     <button class="quiz-card" data-go="#/quiz/${q.id}">
-      <span class="tag">${info.tag}</span>
+      <span class="tag">${esc(q.tag || info.tag)}</span>
       <h2>${esc(q.title)}</h2>
       <p class="sub">${esc(q.subtitle)}</p>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="meta"><span>${q.items.length} ${plural(q.items.length, ...info.unit)}</span><span>${status}</span></div>
+      <div class="meta"><span>${q.items.length} ${plural(q.items.length, ...unit)}</span><span>${status}</span></div>
     </button>`;
 }
 function renderHome() {
   document.title = 'Memorizer';
   const groups = [
-    ['Русский язык · словарные слова', QUIZZES.filter(q => q.type === 'letter')],
-    ['История · термины', QUIZZES.filter(q => q.type === 'input')],
+    ['Итоговое сочинение', QUIZZES.filter(q => q.group === 'is')],
+    ['Русский язык · словарные слова', QUIZZES.filter(q => !q.group && q.type === 'letter')],
+    ['История · термины', QUIZZES.filter(q => !q.group && q.type === 'input')],
   ].filter(([, qs]) => qs.length);
   $app.innerHTML = `
     <div class="topbar"><h1>Memorizer</h1></div>
@@ -114,6 +117,7 @@ function renderHome() {
 function renderDetail(q) {
   document.title = `${q.title} — Memorizer`;
   const s = store.quiz(q.id), info = TYPE_INFO[q.type];
+  const unit = q.unit || info.unit;
   const n = q.items.length;
   const best = s.attempts.length ? Math.max(...s.attempts.map(a => a.score)) : null;
   const cur = s.current;
@@ -121,7 +125,15 @@ function renderDetail(q) {
     <tr><td>${fmtDate(a.date)}</td><td class="score">${a.score} / ${a.total}</td><td>${fmtDur(a.seconds)}</td><td>${a.rounds}</td></tr>`).join('');
   const list = q.type === 'input'
     ? `<dl class="terms">${q.items.map(i => `<dt>${esc(i.term)}</dt><dd>${esc(i.def)}</dd>`).join('')}</dl>`
+    : q.type === 'choice'
+    ? `<dl class="terms">${q.items.map(i => `<dt>${esc(i.prompt)}</dt><dd>${esc((Array.isArray(i.correct) ? i.correct : [i.correct]).join(', '))}${i.summary ? `<br><small style="opacity:.75">${esc(i.summary)}</small>` : ''}</dd>`).join('')}</dl>`
     : `<ul class="words">${q.items.map(i => `<li>${pretty(i.pattern)}</li>`).join('')}</ul>`;
+
+  const hintText = q.type === 'input'
+    ? 'Показывается определение — впишите термин. Регистр, ё/е и небольшие опечатки не считаются ошибкой. '
+    : q.type === 'choice'
+    ? 'Выберите один или несколько правильных вариантов ответа. '
+    : '';
 
   $app.innerHTML = `
     <a class="back" href="#/">← Все квизы</a>
@@ -129,7 +141,7 @@ function renderDetail(q) {
     <div class="detail">
       <div class="card">
         <div class="stats">
-          <div class="stat"><div class="k">${info.unit[2][0].toUpperCase() + info.unit[2].slice(1)}</div><div class="v">${n}</div></div>
+          <div class="stat"><div class="k">${unit[2][0].toUpperCase() + unit[2].slice(1)}</div><div class="v">${n}</div></div>
           <div class="stat"><div class="k">Попыток</div><div class="v">${s.attempts.length}</div></div>
           <div class="stat"><div class="k">Лучший результат</div><div class="v">${best != null ? `${best} <small>из ${n}</small>` : '—'}</div></div>
           ${cur ? `<div class="stat"><div class="k">Текущая попытка</div><div class="v">${cur.done.length} <small>из ${n}</small></div></div>` : ''}
@@ -140,7 +152,7 @@ function renderDetail(q) {
                <button class="btn btn-soft" data-restart>Пройти заново</button>`
             : `<button class="btn btn-primary" data-restart>${s.attempts.length ? 'Пройти заново' : 'Начать'}</button>`}
         </div>
-        <p class="empty" style="margin:22px 0 0">${q.type === 'input' ? 'Показывается определение — впишите термин. Регистр, ё/е и небольшие опечатки не считаются ошибкой. ' : ''}Неверные ответы возвращаются в конец в случайном порядке, пока не ответишь на все. В счёт идут только ответы, верные с первого раза.</p>
+        <p class="empty" style="margin:22px 0 0">${hintText}Неверные ответы возвращаются в конец в случайном порядке, пока не ответишь на все. В счёт идут только ответы, верные с первого раза.</p>
       </div>
       <div class="card">
         <h3 class="section-title">Прошлые попытки</h3>
@@ -366,7 +378,81 @@ function renderPlay(q) {
     return { load, key };
   })();
 
-  const mode = q.type === 'input' ? inputMode : letterMode;
+  /* ---------- режим «выбор ответа / мультивыбор» ---------- */
+  const choiceMode = (() => {
+    let opts = [], selected = new Set(), correctList = [], isMulti = false;
+    function load() {
+      correctList = Array.isArray(item.correct) ? item.correct : [item.correct];
+      isMulti = item.multi ?? q.multi ?? (correctList.length > 1);
+      opts = item.shuffle === false || q.shuffleOptions === false ? item.options.slice() : shuffle(item.options);
+      selected = new Set();
+      draw();
+    }
+    function draw() {
+      const promptText = item.question || q.question || (isMulti ? 'Выберите все подходящие варианты.' : 'Выберите правильный вариант ответа.');
+      const chooseLabel = isMulti ? 'Можно выбрать несколько вариантов:' : 'Выберите ответ:';
+      const extraMeta = [item.hint, item.summary].filter(Boolean).join(' · ');
+      const bottom = checked
+        ? `<div class="feedback ${checked}">${checked === 'ok'
+            ? `Верно!${extraMeta ? `<span class="rel">${esc(extraMeta)}</span>` : ''}`
+            : `Неверно — правильно: <span class="term-answer">${esc(correctList.join(', '))}</span>${extraMeta ? `<span class="rel">${esc(extraMeta)}</span>` : ''}`}</div>
+           <button class="btn btn-primary" id="next">Следующая задача</button>`
+        : `<button class="btn btn-primary" id="answer" ${selected.size ? '' : 'disabled'}>Ответить</button>`;
+
+      $task.innerHTML = `
+        ${head(isMulti ? 'Несколько ответов' : 'Один ответ')}
+        <p class="question">${esc(promptText)}</p>
+        <div class="definition">${esc(item.prompt)}</div>
+        <p class="choose">${chooseLabel}</p>
+        <div class="options">
+          ${opts.map((o, k) => {
+            const isSel = selected.has(k);
+            const isRight = correctList.includes(o);
+            let cls = 'opt';
+            let mark = '';
+            if (checked) {
+              if (isRight) { cls += ' ok'; mark = ' ✓'; }
+              else if (isSel) { cls += ' bad'; mark = ' ✕'; }
+            } else if (isSel) {
+              cls += ' sel';
+            }
+            return `<button class="${cls}" data-idx="${k}" ${checked ? 'disabled' : ''}>${esc(o)}${mark}<span class="kbd">${k + 1}</span><span class="radio"></span></button>`;
+          }).join('')}
+        </div>
+        <div class="answer-row">${bottom}</div>`;
+
+      $task.querySelectorAll('[data-idx]').forEach(b => b.onclick = () => toggle(+b.dataset.idx));
+      const a = document.getElementById('answer'); if (a) a.onclick = check;
+      const n = document.getElementById('next'); if (n) { n.onclick = next; n.focus({ preventScroll: true }); }
+    }
+    function toggle(idx) {
+      if (checked || paused || idx < 0 || idx >= opts.length) return;
+      if (isMulti) {
+        if (selected.has(idx)) selected.delete(idx);
+        else selected.add(idx);
+      } else {
+        selected.clear();
+        selected.add(idx);
+      }
+      draw();
+    }
+    function check() {
+      if (checked || paused || !selected.size) return;
+      const chosen = [...selected].map(i => opts[i]);
+      const ok = chosen.length === correctList.length && correctList.every(c => chosen.includes(c));
+      submit(ok);
+      draw();
+      if (checked === 'ok') autoNext = setTimeout(next, 750);
+    }
+    function key(e) {
+      if (e.key === 'Enter') { e.preventDefault(); checked ? next() : check(); return; }
+      if (checked) return;
+      if (/^[1-9]$/.test(e.key) && opts[+e.key - 1] !== undefined) toggle(+e.key - 1);
+    }
+    return { load, key };
+  })();
+
+  const mode = q.type === 'input' ? inputMode : q.type === 'choice' ? choiceMode : letterMode;
 
   // Таймер
   const tick = setInterval(() => {
@@ -420,7 +506,7 @@ function renderResult(q) {
   const byId = Object.fromEntries(q.items.map(i => [i.id, i]));
   const pct = Math.round(a.score / a.total * 100);
   const msg = pct === 100 ? 'Идеально — всё с первого раза!' : pct >= 85 ? 'Отлично!' : pct >= 60 ? 'Хорошо, но есть над чем поработать.' : 'Стоит повторить ещё раз.';
-  const label = id => !byId[id] ? esc(id) : q.type === 'input' ? esc(byId[id].term) : pretty(byId[id].pattern);
+  const label = id => !byId[id] ? esc(id) : q.type === 'input' ? esc(byId[id].term) : q.type === 'choice' ? esc(byId[id].prompt) : pretty(byId[id].pattern);
   $app.innerHTML = `
     <div class="topbar"><h1>Квиз «${esc(q.title)}»</h1><a class="link" href="#/">Все квизы</a></div>
     <div class="card result">
