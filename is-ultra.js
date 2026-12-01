@@ -1,53 +1,20 @@
-(() => {
-  if (typeof QUIZZES === 'undefined' || QUIZZES.some(q => q.group === 'is')) return;
+// Произведения для итогового сочинения — Ультракороткие (по конспекту Маши Птипцы).
+// Поля: id, title, author, heroes (массив), summary (максимально краткий пересказ сюжета).
 
-  function shuffleLocal(arr) {
+(() => {
+  if (window.__IS_ULTRA_LOADED__) return;
+  window.__IS_ULTRA_LOADED__ = true;
+
+  const shuffleLocal = arr => {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
-  }
+  };
 
-  // Произведения для итогового сочинения (по конспектам Маши Птипцы).
-  // Поля: id, title, author, heroes (массив), summary (максимально краткий пересказ сюжета).
-  const IS_WORKS = [
-    {
-      id: 'shukshin-krepkiy-muzhik',
-      title: '«Крепкий мужик»',
-      author: 'В. М. Шукшин',
-      heroes: ['Николай Сергеевич Шурыгин', 'Учитель'],
-      summary: 'Бригадир Шурыгин ради кирпичей для свинарника сносит тракторами старинную сельскую церковь вопреки протестам жителей, учителя и семьи, после чего односельчане и близкие от него отворачиваются.',
-    },
-    {
-      id: 'turgenev-otcy-i-deti',
-      title: '«Отцы и дети»',
-      author: 'И. С. Тургенев',
-      heroes: ['Евгений Базаров', 'Аркадий Кирсанов', 'Павел Петрович Кирсанов', 'Николай Петрович Кирсанов', 'Анна Одинцова', 'Катя Локтева', 'Фенечка'],
-      summary: 'Нигилист Базаров гостит в имении Кирсановых, яростно спорит со старшим поколением, стреляется на дуэли, проходит испытание неожиданной любовью к Одинцовой и умирает, заразившись тифом при вскрытии.',
-    },
-    {
-      id: 'o-henry-dary-volhvov',
-      title: '«Дары волхвов»',
-      author: 'О. Генри',
-      heroes: ['Делла', 'Джим'],
-      summary: 'Бедные супруги на Рождество тайком продают свои главные сокровища ради подарков друг другу: Делла — волосы ради цепочки для часов Джима, а Джим — часы ради гребней для волос Деллы.',
-    },
-    {
-      id: 'chekhov-ionych',
-      title: '«Ионыч»',
-      author: 'А. П. Чехов',
-      heroes: ['Дмитрий Ионыч Старцев', 'Иван Петрович Туркин', 'Вера Иосифовна Туркина', 'Екатерина Ивановна Туркина (Котик)'],
-      summary: 'Молодой земский врач Старцев влюбляется в Котик, но получает отказ; спустя годы он черствеет, превращается в жадного обывателя и отвергает повзрослевшую девушку, думая только о деньгах.',
-    },
-    {
-      id: 'pushkin-kapitanskaya-dochka',
-      title: '«Капитанская дочка»',
-      author: 'А. С. Пушкин',
-      heroes: ['Пётр Гринёв', 'Савельич', 'Емельян Пугачёв', 'Алексей Швабрин', 'Маша Миронова', 'Иван Кузмич Миронов', 'Василиса Егоровна Миронова'],
-      summary: 'Молодой офицер Гринёв сохраняет честь во время пугачёвского бунта, не изменяет присяге и спасает невесту Машу от предателя Швабрина, а позже сама Маша вымаливает у императрицы помилование для арестованного Петра.',
-    },
+  const IS_ULTRA_WORKS = [
     {
       id: 'solzhenitsyn-utenok',
       title: '«Утёнок»',
@@ -174,33 +141,19 @@
       heroes: ['Автор-рассказчик'],
       summary: 'Лирический очерк о величии России, которую называют Отечеством по предкам, Родиной по рождению и матерью за то, что она вскормила, выучила родному языку и бережёт своих детей.',
     },
-    {
-      id: 'strugatskie-shest-spichek',
-      title: '«Шесть спичек»',
-      author: 'А. и Б. Стругацкие',
-      heroes: ['Андрей Андреевич Комлин', 'Горчинский', 'Инспектор Рыбников'],
-      summary: 'Учёный-физик Комлин втайне испытывает на себе опасное нейтринное облучение, пытаясь развить телекинез и сдвинуть силой мысли шесть спичек, из-за чего попадает в больницу с тяжёлым истощением.',
-    },
-    {
-      id: 'kuttner-den-ne-v-schet',
-      title: '«День не в счёт»',
-      author: 'Г. Каттнер',
-      heroes: ['Билл', 'Айрин'],
-      summary: 'В мире агрессивной рекламы бывшая жена Билла Айрин притворяется, что хочет заново создать семью, но после повторной свадьбы крадёт все его деньги, чтобы купить жизнь в иллюзорном районе без рекламы.',
-    },
   ];
 
-  const ALL_AUTHORS = [...new Set(IS_WORKS.map(w => w.author))];
-  const ALL_TITLES  = IS_WORKS.map(w => w.title);
-  const ALL_HEROES  = [...new Set(IS_WORKS.flatMap(w => w.heroes))];
+  const ALL_AUTHORS = [...new Set(IS_ULTRA_WORKS.map(w => w.author))];
+  const ALL_TITLES  = IS_ULTRA_WORKS.map(w => w.title);
+  const ALL_HEROES  = [...new Set(IS_ULTRA_WORKS.flatMap(w => w.heroes))];
 
   function pickDistractors(pool, excludeSet, count) {
     return shuffleLocal(pool.filter(x => !excludeSet.has(x))).slice(0, count);
   }
 
-  // 1. Дано произведение — угадай автора (одиночный выбор + краткий сюжет)
-  const QUIZ_WORK_TO_AUTHOR = IS_WORKS.map(w => ({
-    id: `w2a:${w.id}`,
+  // 1. Произведение -> Автор
+  const QUIZ_WORK_TO_AUTHOR = IS_ULTRA_WORKS.map(w => ({
+    id: `is-ultra:w2a:${w.id}`,
     prompt: w.title,
     summary: w.summary,
     options: [w.author, ...pickDistractors(ALL_AUTHORS, new Set([w.author]), 3)],
@@ -208,12 +161,12 @@
     multi: false,
   }));
 
-  // 2. Автор — произведение (мультивыбор, без пересказа сюжета)
+  // 2. Автор -> Произведения (мультивыбор, без сюжета)
   const QUIZ_AUTHOR_TO_WORKS = ALL_AUTHORS.map(author => {
-    const ownWorks = IS_WORKS.filter(w => w.author === author).map(w => w.title);
+    const ownWorks = IS_ULTRA_WORKS.filter(w => w.author === author).map(w => w.title);
     const distractorsCount = Math.max(2, 5 - ownWorks.length);
     return {
-      id: `a2w:${author}`,
+      id: `is-ultra:a2w:${author}`,
       prompt: author,
       options: [...ownWorks, ...pickDistractors(ALL_TITLES, new Set(ownWorks), distractorsCount)],
       correct: ownWorks,
@@ -221,11 +174,11 @@
     };
   });
 
-  // 3. Произведение — главные герои (мультивыбор + краткий сюжет)
-  const QUIZ_WORK_TO_HEROES = IS_WORKS.map(w => {
-    const distractorsCount = Math.max(2, 6 - w.heroes.length);
+  // 3. Произведение -> Главные герои (мультивыбор + краткий сюжет)
+  const QUIZ_WORK_TO_HEROES = IS_ULTRA_WORKS.map(w => {
+    const distractorsCount = Math.max(2, 5 - w.heroes.length);
     return {
-      id: `w2h:${w.id}`,
+      id: `is-ultra:w2h:${w.id}`,
       prompt: w.title,
       summary: w.summary,
       options: [...w.heroes, ...pickDistractors(ALL_HEROES, new Set(w.heroes), distractorsCount)],
@@ -234,9 +187,9 @@
     };
   });
 
-  // 4. Главный герой — произведение (одиночный выбор + краткий сюжет)
+  // 4. Главный герой -> Произведение (одиночный выбор + краткий сюжет)
   const HERO_TO_WORK_MAP = new Map();
-  for (const w of IS_WORKS) {
+  for (const w of IS_ULTRA_WORKS) {
     for (const h of w.heroes) {
       if (!HERO_TO_WORK_MAP.has(h)) HERO_TO_WORK_MAP.set(h, []);
       HERO_TO_WORK_MAP.get(h).push(w);
@@ -246,7 +199,7 @@
   const QUIZ_HERO_TO_WORK = [...HERO_TO_WORK_MAP.entries()]
     .filter(([, works]) => works.length === 1)
     .map(([hero, [w]]) => ({
-      id: `h2w:${w.id}:${hero}`,
+      id: `is-ultra:h2w:${w.id}:${hero}`,
       prompt: hero,
       summary: w.summary,
       hint: `Автор: ${w.author}`,
@@ -255,47 +208,47 @@
       multi: false,
     }));
 
-  QUIZZES.unshift(
+  QUIZZES.push(
     {
-      id: 'is-work-author',
-      group: 'is',
+      id: 'is-ultra-work-author',
+      group: 'is-ultra',
       type: 'choice',
       tag: 'Выбор ответа',
       title: 'Произведение → Автор',
-      subtitle: '25 произведений для итогового сочинения',
+      subtitle: '18 миниатюр из марафона «Ультра-короткие ИС»',
       question: 'Кто написал это произведение?',
       unit: ['произведение', 'произведения', 'произведений'],
       items: QUIZ_WORK_TO_AUTHOR,
     },
     {
-      id: 'is-author-works',
-      group: 'is',
+      id: 'is-ultra-author-works',
+      group: 'is-ultra',
       type: 'choice',
       tag: 'Мультивыбор',
       title: 'Автор → Произведения',
-      subtitle: 'Выберите все произведения автора из списка ИС',
+      subtitle: 'Выберите все произведения автора из списка',
       question: 'Какие произведения написал этот автор?',
       unit: ['автор', 'автора', 'авторов'],
       items: QUIZ_AUTHOR_TO_WORKS,
     },
     {
-      id: 'is-work-heroes',
-      group: 'is',
+      id: 'is-ultra-work-heroes',
+      group: 'is-ultra',
       type: 'choice',
       tag: 'Мультивыбор',
       title: 'Произведение → Главные герои',
-      subtitle: 'Персонажи произведений для ИС',
+      subtitle: 'Персонажи ультракоротких произведений',
       question: 'Кто является героем этого произведения?',
       unit: ['произведение', 'произведения', 'произведений'],
       items: QUIZ_WORK_TO_HEROES,
     },
     {
-      id: 'is-hero-work',
-      group: 'is',
+      id: 'is-ultra-hero-work',
+      group: 'is-ultra',
       type: 'choice',
       tag: 'Выбор ответа',
       title: 'Главный герой → Произведение',
-      subtitle: 'Угадайте произведение по персонажу',
+      subtitle: 'Угадайте произведение по уникальному герою',
       question: 'Из какого произведения этот герой?',
       unit: ['герой', 'героя', 'героев'],
       items: QUIZ_HERO_TO_WORK,
